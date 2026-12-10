@@ -115,8 +115,9 @@ function AuthModal({ open, onClose, onSuccess }: { open: boolean; onClose: () =>
         <form className="checkout-form" onSubmit={handleSubmit}>
           {mode === 'register' && (
             <div className="form-row">
-              <div className="field"><label htmlFor="authFirst">First name</label><input id="authFirst" value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="Areeba" /></div>
-              <div className="field"><label htmlFor="authLast">Last name</label><input id="authLast" value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="Nadeem" /></div>
+              <div className="field"><label htmlFor="authFirst">First name</label><input id="authFirst" value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="Ayesha" /></div>
+              <div className="field"><label htmlFor="authLast">Last name</label><input id="authLast" value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="Ahmed" /></div>
+
             </div>
           )}
           <div className="field"><label htmlFor="authEmail">Email address</label><input id="authEmail" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></div>
