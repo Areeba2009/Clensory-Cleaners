@@ -3,7 +3,8 @@ import { CancelCardOrderBody, CreateOrderBody } from "@workspace/api-zod";
 import { db, isAdminEmail, orderItemsTable, ordersTable } from "@workspace/db";
 import { desc, eq, inArray } from "drizzle-orm";
 import { getSafepayBaseUrl, getSafepayClient } from "../lib/safepayClient";
-import { clensoryProductVariants } from "../lib/stripeCatalog";
+import { sendOrderConfirmationEmail } from "../lib/emailClient";
+
 
 const router: IRouter = Router();
 
@@ -182,9 +183,24 @@ router.post("/orders/checkout", async (req, res) => {
     return res.status(400).json({ error: "One of the selected product sizes is not available." });
   }
 
-  try {
+    try {
     const order = await insertOrder(req.user.id, orderData);
-    const safepay = getSafepayClient();
+    await sendOrderConfirmationEmail({
+      orderNumber: order.orderNumber,
+      fullName: orderData.shipping.fullName,
+      email: orderData.shipping.email,
+      phone: orderData.shipping.phone,
+      address: orderData.shipping.address,
+      city: orderData.shipping.city,
+      province: orderData.shipping.province,
+      postalCode: orderData.shipping.postalCode,
+      paymentMethod: "cod",
+      subtotal: orderData.subtotal,
+      deliveryFee: orderData.deliveryFee,
+      total: orderData.total,
+      items: orderData.items,
+    });
+    return res.status(201).json({
 
     // 1. Create Safepay payment tracker in PKR
     const { token } = await safepay.payments.create({
@@ -269,6 +285,27 @@ router.get("/orders/payment-status", async (req, res) => {
     const orderStatus = paid ? "paid" : paymentStatus === "failed" ? "payment_failed" : "awaiting_payment";
 
     await db.update(ordersTable).set({ paymentStatus, orderStatus }).where(eq(ordersTable.id, order.id));
+    if (paid) {
+      const orderItems = await db
+        .select()
+        .from(orderItemsTable)
+        .where(eq(orderItemsTable.orderId, order.id));
+      await sendOrderConfirmationEmail({
+        orderNumber: order.orderNumber,
+        fullName: order.fullName,
+        email: order.email,
+        phone: order.phone,
+        address: order.address,
+        city: order.city,
+        province: order.province,
+        postalCode: order.postalCode,
+        paymentMethod: "card",
+        subtotal: order.subtotal,
+        deliveryFee: order.deliveryFee,
+        total: order.total,
+        items: orderItems,
+      });
+    }
     return res.json({ orderNumber: order.orderNumber, paymentStatus, orderStatus, paid });
   } catch (error) {
     req.log.error({ err: error }, "Unable to confirm Safepay payment");
