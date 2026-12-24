@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "buildCommand": "PORT=3000 BASE_PATH=/ pnpm --filter @workspace/clensory-store build",
+  "outputDirectory": "artifacts/clensory-store/dist/public",
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
