@@ -1,5 +1,6 @@
 {
   "version": 2,
+  "installCommand": "pnpm install --no-frozen-lockfile",
   "buildCommand": "PORT=3000 BASE_PATH=/ pnpm --filter @workspace/clensory-store build",
   "outputDirectory": "artifacts/clensory-store/dist/public",
   "rewrites": [
