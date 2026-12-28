@@ -6,9 +6,11 @@
     "preinstall": "sh -c 'rm -f package-lock.json yarn.lock; case \"$npm_config_user_agent\" in pnpm/*) ;; *) echo \"Use pnpm instead\" >&2; exit 1 ;; esac'",
     "build": "pnpm run typecheck && pnpm -r --if-present run build",
     "start": "node artifacts/api-server/dist/index.mjs",
+    "vercel-build": "PORT=3000 BASE_PATH=/ pnpm --filter @workspace/clensory-store build && pnpm --filter @workspace/api-server exec esbuild src/app.ts --bundle --platform=node --format=esm --banner:js=\"import { createRequire } from 'module'; const require = createRequire(import.meta.url);\" --external:pg-native --outfile=../../api/bundle.mjs",
     "typecheck:libs": "tsc --build",
     "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck"
   },
+
   "private": true,
   "packageManager": "pnpm@10.6.5",
 
