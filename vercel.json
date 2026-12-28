@@ -3,6 +3,11 @@
   "installCommand": "npx -y pnpm@10.6.5 install --no-frozen-lockfile",
   "buildCommand": "npx -y pnpm@10.6.5 run vercel-build",
   "outputDirectory": "artifacts/clensory-store/dist/public",
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "artifacts/api-server/node_modules/**"
+    }
+  },
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index" },
     { "source": "/(.*)", "destination": "/index.html" }
