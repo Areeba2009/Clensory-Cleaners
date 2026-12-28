@@ -202,11 +202,16 @@ router.post("/orders/checkout", async (req, res) => {
     });
     return res.status(201).json({
 
+    try {
+    const order = await insertOrder(req.user.id, orderData);
+    const safepay = getSafepayClient();
+
     // 1. Create Safepay payment tracker in PKR
     const { token } = await safepay.payments.create({
       amount: orderData.total,
       currency: "PKR",
     });
+
 
     if (!token) {
       return res.status(500).json({ error: "Safepay did not return a payment token." });
