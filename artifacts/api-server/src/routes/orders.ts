@@ -200,9 +200,35 @@ router.post("/orders/checkout", async (req, res) => {
       total: orderData.total,
       items: orderData.items,
     });
-    return res.status(201).json({
+      return res.status(201).json({
+      orderNumber: order.orderNumber,
+      message: "Your Clensory order has been received.",
+    });
+  } catch (error) {
+    req.log.error({ err: error }, "Unable to create order");
+    return res.status(500).json({
+      error: "We couldn't receive your order right now. Please try again.",
+    });
+  }
+});
 
-    try {
+router.post("/orders/checkout", async (req, res) => {
+  if (!req.isAuthenticated()) {
+    return res.status(401).json({ error: "Please log in before paying by card." });
+  }
+
+  const parsed = CreateOrderBody.safeParse(req.body);
+  if (!parsed.success || parsed.data.paymentMethod !== "card") {
+    return res.status(400).json({ error: "Please choose card payment and complete your order details." });
+  }
+
+  const orderData = canonicalizeOrderData(parsed.data);
+  if (!orderData) {
+    return res.status(400).json({ error: "One of the selected product sizes is not available." });
+  }
+
+  try {
+
     const order = await insertOrder(req.user.id, orderData);
     const safepay = getSafepayClient();
 
