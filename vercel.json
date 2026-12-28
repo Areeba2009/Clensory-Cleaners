@@ -1,7 +1,7 @@
 {
   "version": 2,
   "installCommand": "npx -y pnpm@10.6.5 install --no-frozen-lockfile",
-  "buildCommand": "PORT=3000 BASE_PATH=/ npx -y pnpm@10.6.5 --filter @workspace/clensory-store build && npx -y pnpm@10.6.5 --filter @workspace/api-server exec esbuild src/app.ts --bundle --platform=node --format=esm --banner:js=\"import { createRequire } from 'module'; const require = createRequire(import.meta.url);\" --external:pg-native --outfile=../../api/bundle.mjs",
+  "buildCommand": "npx -y pnpm@10.6.5 run vercel-build",
   "outputDirectory": "artifacts/clensory-store/dist/public",
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index" },
