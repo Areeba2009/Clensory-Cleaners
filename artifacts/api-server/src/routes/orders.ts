@@ -5,6 +5,14 @@ import { desc, eq, inArray } from "drizzle-orm";
 import { getSafepayBaseUrl, getSafepayClient } from "../lib/safepayClient";
 import { sendOrderConfirmationEmail } from "../lib/emailClient";
 
+const clensoryProductVariants = {
+  "clenso-500ml": { productName: "Clenso", sizeLabel: "500 ml", unitPrice: 550 },
+  "clenso-1l": { productName: "Clenso", sizeLabel: "1 L", unitPrice: 950 },
+  "laundro-1l": { productName: "Laundro", sizeLabel: "1 L", unitPrice: 1150 },
+  "laundro-2l": { productName: "Laundro", sizeLabel: "2 L", unitPrice: 2100 },
+} as const;
+
+
 
 const router: IRouter = Router();
 
